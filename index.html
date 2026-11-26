@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#182f2c">
+  <meta name="description" content="Лесная аркада: свисти, удерживай воинов в небе и ускользай от Бабули.">
+  <title>Соловей-разбойник — лесная аркада</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/style.css?v=20261126-hud-width1">
+  <script src="src/engine.js?v=20261126-hud-width1" defer></script>
+  <script src="src/touch-controls.js?v=20261126-hud-width1" defer></script>
+  <script src="src/game.js?v=20261126-hud-width1" defer></script>
+</head>
+<body>
+ <main class="game-shell">
+  <header class="page-header">
+   <div class="brand"><div class="eyebrow"><span class="leaf">❧</span> ЛЕСНАЯ АРКАДА</div><h1>Соловей-разбойник</h1><p>Свистни погромче. Бабуля уже близко.</p></div>
+   <div class="scoreboard"><div class="record"><span>ЛИЧНЫЙ РЕКОРД</span><strong id="best">00:00</strong></div></div>
+  </header>
+  <section class="difficulty-panel" aria-label="Сложность игры">
+   <div class="difficulty-heading"><b>Сложность</b><span id="difficulty-note">Выбери перед началом игры</span></div>
+   <div class="difficulty-options" role="group" aria-label="Выбрать уровень сложности"><button data-difficulty="easy" aria-pressed="false">Легкий</button><button data-difficulty="medium" aria-pressed="true">Средний</button><button data-difficulty="hard" aria-pressed="false">Тяжелый</button></div>
+   <p id="difficulty-details">Свист: 1 с · Падение: 1,7 с на зону · Бабуля: 1,5×</p>
+  </section>
+  <section class="stage" aria-label="Игровое поле">
+   <canvas id="game" width="1200" height="720" aria-label="Три воина в небе. Соловей и Бабуля на лесной поляне.">Для игры нужен браузер с поддержкой Canvas.</canvas>
+   <div class="stage-top">
+    <div class="chapter"><span class="tiny-leaf">❧</span> НА ЛЕСНОЙ ОПУШКЕ</div>
+    <div class="stage-tools">
+     <div class="toolbar">
+      <button id="sound" class="icon-button" aria-label="Выключить звук" aria-pressed="true" title="Выключить звук"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18V4l9 4v5l-9-4" fill="none"/><ellipse cx="7" cy="18" rx="3" ry="2" fill="currentColor"/></g><path class="sound-slash" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="help" class="icon-button" aria-label="Правила игры" title="Правила">?</button>
+      <button id="pause" class="icon-button" aria-label="Пауза" title="Пауза (Esc)" disabled>Ⅱ</button>
+     </div>
+     <div class="play-stats" aria-label="Показатели раунда">
+      <div class="play-stat" role="group" aria-label="Продержался" title="Продержался"><svg class="time-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong id="time">00:00</strong></div>
+      <div class="play-stat" role="group" aria-label="Уклонений" title="Уклонений"><svg class="dodges-icon" viewBox="600 100 700 632" aria-hidden="true"><image href="assets/characters.png" width="2149" height="732"/></svg><strong id="dodge-count">0</strong></div>
+     </div>
+    </div>
+   </div>
+   <div id="flight" class="flight" hidden><span id="flight-label">Сила свиста</span><div class="meter"><i id="hold-bar"></i></div><strong id="hold-time">1.0 с</strong></div>
+   <div id="warning" class="warning" role="status" hidden></div>
+   <div id="overlay" class="overlay">
+    <div class="intro-card"><div class="card-eyebrow" id="card-label">СВИСТ СИЛЬНЕЕ ВЕТРА</div><h2 id="card-title">Держи воинов<br>в облаках!</h2><p id="card-description"><span class="start-rule">Не дай воинам упасть и не попадись Бабуле!</span><span class="start-rule">Свисти - чтобы поднять войнов</span><span class="start-rule">Прыгай - когда бабуля просто бежит</span><span class="start-rule">Пригнись - когда бабуля бежит на тебя киркой</span></p><div id="result-stats" class="result-stats" aria-label="Результат раунда" hidden><div><span>Уклонений</span><strong id="result-dodges">0</strong></div><div><span>Продержался</span><strong id="result-time">00:00</strong></div></div><button id="play" class="primary-button">Начать игру <span>ПРОБЕЛ</span></button><div id="card-foot" class="card-foot">Стрелки — двигаться и уворачиваться</div></div>
+   </div>
+   <div class="stage-bottom"><span id="scene-status">Три воина. Один свистун. Очень сердитая Бабуля.</span><span class="local-mark">БЕЗ СЕТИ · БЕЗ СУЕТЫ</span></div>
+   <div class="touch-controls" aria-label="Управление на телефоне">
+    <button id="mobile-whistle" class="mobile-whistle" data-action="whistle"><span class="whistle-symbol" aria-hidden="true">≋</span><b>Свистеть</b><small id="mobile-whistle-hint" hidden></small></button>
+    <div class="joystick-area"><div id="joystick" class="joystick" role="group" aria-label="Джойстик: влево и вправо — бег, вверх — прыжок, вниз — пригнуться" aria-disabled="true"><span class="stick-up" aria-hidden="true">↑</span><span class="stick-left" aria-hidden="true">←</span><span class="stick-right" aria-hidden="true">→</span><span class="stick-down" aria-hidden="true">↓</span><div id="joystick-knob" class="joystick-knob"></div></div><span class="joystick-caption">Бег · прыжок · пригнуться</span></div>
+   </div>
+  </section>
+  <section class="controls" aria-label="Управление">
+   <button class="control whistle-control" data-action="whistle" id="whistle-button"><kbd class="space-key">ПРОБЕЛ</kbd><span><b>Свистеть</b><small id="whistle-hint">Поднять воинов выше</small></span></button>
+   <div class="control"><div class="key-pair"><button data-action="left" aria-label="Двигаться влево"><kbd>←</kbd></button><button data-action="right" aria-label="Двигаться вправо"><kbd>→</kbd></button></div><span><b>Бежать</b><small>Подальше от Бабули</small></span></div>
+   <button class="control" data-action="jump"><kbd>↑</kbd><span><b>Прыгать</b><small>Через Бабулю</small></span></button>
+   <button class="control" data-action="down"><kbd>↓</kbd><span><b>Пригнуться</b><small>Под клюкой</small></span></button>
+  </section>
+  <footer class="page-footer"><span><i></i> После свиста у тебя есть <b id="hold-duration">1 с</b> до падения воинов. Свистеть можно только стоя на земле.</span><span>Esc — пауза</span></footer>
+ </main>
+ <div id="rotate-notice" class="rotate-notice" role="status" hidden>
+  <header class="rotate-brand">
+   <div class="eyebrow"><span class="leaf" aria-hidden="true">❧</span> ЛЕСНАЯ АРКАДА</div>
+   <h1 class="rotate-game-title">Соловей-разбойник</h1>
+   <p>Свистни погромче. Бабуля уже близко.</p>
+  </header>
+  <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><rect x="28" y="13" width="44" height="74" rx="9" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(-35 50 50)"/><path d="M15 29Q5 69 35 83M76 15Q102 35 86 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m24 82 11 1-1-12m42-45 0-11 11 1" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><h2>Поверни телефон</h2><p>Играем в альбомной ориентации</p><span>Слева — свист. Справа — джойстик.</span>
+ </div>
+ <dialog id="rules"><button id="close-help" class="close-help" aria-label="Закрыть правила">×</button><div class="card-eyebrow">КАК ИГРАТЬ</div><h2>Не время молчать</h2><p>Удерживай трёх воинов в небе как можно дольше.</p><ul><li><b>Пробел</b> — свист. Поднимает на одну зону и даёт <span id="rules-hold">1 с</span> до падения. Во время прыжка и пригибания свист недоступен.</li><li><b>← →</b> — бег влево и вправо.</li><li><b>↑</b> — прыжок через бегущую Бабулю.</li><li><b>Удерживай ↓</b> — пригнись, когда Бабуля несёт клюку высоко.</li><li><b>Esc</b> — пауза. При переключении вкладки игра тоже приостанавливается.</li></ul><p><b>На телефоне:</b> поверни экран горизонтально. Левым пальцем нажимай «Свистеть», правым веди джойстик. Диагонали совмещают бег с прыжком или пригибанием. Для нового прыжка верни ручку из верхнего положения и снова отклони вверх.</p><p>Сложность меняет длительность свиста, скорость падения воинов и бега Бабули. Выбирай её перед раундом. Рекорд сохраняется отдельно для каждого уровня.</p><p>Если Бабуля поймает Соловья или воины коснутся земли — игра окончена.</p><button id="understood" class="primary-button">Всё понятно</button></dialog>
+</body>
+</html>
